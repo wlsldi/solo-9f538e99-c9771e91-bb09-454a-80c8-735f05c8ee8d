@@ -5,8 +5,13 @@ services:
     ports:
       - "8000:8000"        # HTTP API / /docs
       - "9999:9999/udp"    # 本地回显端（容器内探测默认走 127.0.0.1，此映射供宿主机手工验证）
+      - "9998:9998/udp"    # 组播订阅与逐组试投（独立于单播探测端口）
     environment:
       ECHO_HOST: 0.0.0.0        # 回显端监听地址
       ECHO_PORT: "9999"         # 回显端 UDP 端口
       PROBE_TARGET_HOST: 127.0.0.1  # 探测默认目标（容器内本地回显端）
+      MCAST_PORT: "9998"        # 组播订阅/试投共用端口（独立于 ECHO_PORT）
+      MCAST_BIND_HOST: 0.0.0.0  # 组播监听地址
+      MCAST_TTL: "1"            # 试投报文 TTL
+      # MCAST_INTERFACE: eth0   # 多网卡时指定加入/发送组播的接口
     restart: unless-stopped
